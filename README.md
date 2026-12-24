@@ -2,13 +2,15 @@
 
 MoonBit 原生 Typesense 客户端。用同一套 API 批量写入文档、定位失败行、做关键词检索和向量混合检索。支持一次请求查多个集合。仅依赖 MoonBit 标准库。
 
-**状态**　本地开发版，尚未发布到 Mooncakes。模块名 `moon-typesense/typesense` 是预发布工作区名称。目标平台为 native，验证环境为 MoonBit 1.0.0-rc3（2026-12-22）和 Typesense 30.2。
+**状态**　开发版，尚未发布到 Mooncakes。模块名 `moon-typesense/typesense` 是预发布工作区名称。目标平台为 native，验证环境为 MoonBit 1.0.0-rc3（2026-12-22）和 Typesense 30.2。
 
 ## 五分钟复现
 
 安装 [MoonBit](https://www.moonbitlang.com/download/) 和 native 编译需要的 C 工具链。在仓库根目录运行以下命令。单元测试无需外部服务，协议检查会在本机临时端口启动一个 HTTP 服务。
 
 ```sh
+git clone https://github.com/dingjy6/moon-typesense.git
+cd moon-typesense
 moon check --deny-warn
 moon build --target native
 moon test
