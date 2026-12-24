@@ -1,5 +1,7 @@
 # moon-typesense
 
+[![Native client CI](https://github.com/dingjy6/moon-typesense/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dingjy6/moon-typesense/actions/workflows/ci.yml)
+
 MoonBit 原生 Typesense 客户端。用同一套 API 批量写入文档、定位失败行、做关键词检索和向量混合检索。支持一次请求查多个集合。仅依赖 MoonBit 标准库。
 
 **状态**　开发版，尚未发布到 Mooncakes。模块名 `moon-typesense/typesense` 是预发布工作区名称。目标平台为 native，验证环境为 MoonBit 1.0.0-rc3（2026-12-22）和 Typesense 30.2。
