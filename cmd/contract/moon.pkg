@@ -1,0 +1,8 @@
+import {
+  "moon-typesense/typesense" @ts,
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/socket",
+}
+
+pkgtype(kind: "executable")
