@@ -25,6 +25,7 @@ pub async fn Client::get_collection(Self, String) -> @json.Json
 pub async fn Client::get_document(Self, String, String) -> @json.Json
 pub async fn Client::health(Self) -> Bool
 pub async fn Client::import_documents(Self, String, Array[@json.Json], action? : ImportAction) -> ImportReport
+pub async fn Client::multi_search(Self, Array[(String, Search)]) -> Array[Result[SearchPage, ClientError]]
 pub fn Client::new(String, String, timeout_ms? : Int32) -> Self raise ClientError
 pub async fn Client::search(Self, String, Search) -> SearchPage
 pub async fn Client::upsert(Self, String, @json.Json) -> @json.Json

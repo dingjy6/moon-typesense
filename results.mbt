@@ -17,11 +17,19 @@ pub struct SearchPage {
 }
 
 ///|
-fn search_body(collection : String, query : Search) -> String raise ClientError {
-  ignore(path_part(collection))
-  let params = query.params()
-  params["collection"] = collection
-  let request : Json = { "searches": [@json.to_json(params)] }
+fn search_body(queries : Array[(String, Search)]) -> String raise ClientError {
+  guard !queries.is_empty() else {
+    raise InvalidArgument("at least one search is required")
+  }
+  let searches : Array[Json] = []
+  for pair in queries {
+    let (collection, query) = pair
+    ignore(path_part(collection))
+    let params = query.params()
+    params["collection"] = collection
+    searches.push(@json.to_json(params))
+  }
+  let request : Json = { "searches": Json::array(searches) }
   request.stringify()
 }
 
@@ -36,10 +44,36 @@ priv struct PageFields {
 ///|
 /// Decode a single-query multi_search envelope, including embedded errors.
 pub fn decode_search(body : String) -> SearchPage raise ClientError {
-  let json = response_object(body)
-  guard json is { "results": [result], .. } else {
-    raise InvalidResponse("expected exactly one search result")
+  match decode_many(body, 1)[0] {
+    Ok(page) => page
+    Err(err) => raise err
   }
+}
+
+///|
+/// A query-level rejection leaves adjacent successes available. A truncated
+/// envelope or corrupt hit makes the response unreliable and fails the call.
+fn decode_many(
+  body : String,
+  count : Int32,
+) -> Array[Result[SearchPage, ClientError]] raise ClientError {
+  guard response_object(body) is { "results": Array(items), .. } &&
+    items.length() == count else {
+    raise InvalidResponse("unexpected number of search results")
+  }
+  let results = []
+  for item in items {
+    let outcome = Ok(decode_page(item)) catch {
+      HttpError(code, msg) => Err(ClientError::HttpError(code, msg))
+      err => raise err
+    }
+    results.push(outcome)
+  }
+  results
+}
+
+///|
+fn decode_page(result : Json) -> SearchPage raise ClientError {
   if result is { "code": Number(code, ..), "error": String(msg), .. } &&
     code >= 400 &&
     code < 600 &&
@@ -75,6 +109,19 @@ pub async fn Client::search(
   collection : String,
   query : Search,
 ) -> SearchPage {
-  let body = search_body(collection, query)
+  let body = search_body([(collection, query)])
   decode_search(self.send(Post, "/multi_search", body~))
+}
+
+///|
+/// Federated search. Results correspond to the supplied (collection, query)
+/// pairs in order. Inspect each Result even if the server returned HTTP 200.
+/// Invalid parameters abort before any request is sent.
+pub async fn Client::multi_search(
+  self : Client,
+  queries : Array[(String, Search)],
+) -> Array[Result[SearchPage, ClientError]] {
+  let count = queries.length()
+  let body = search_body(queries)
+  decode_many(self.send(Post, "/multi_search", body~), count)
 }

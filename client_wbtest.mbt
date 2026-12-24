@@ -66,7 +66,7 @@ test "HTTP status is preserved even for a non-JSON proxy error" {
 ///|
 test "search payload preserves literal strings inside one JSON request" {
   let q = "C++ & 中文\n\"'"
-  let encoded = search_body("titles", Search::keyword(q, ["name"]))
+  let encoded = search_body([("titles", Search::keyword(q, ["name"]))])
   let parsed = response_object(encoded)
   guard parsed
     is { "searches": [{ "q": String(actual), "collection": "titles", .. }], .. } else {
@@ -125,4 +125,31 @@ test "reject inconsistent page counts, malformed documents and duplicate keys" {
       fail("unexpected acceptance of \{body}")
     }
   }
+}
+
+///|
+test "federated search keeps successful neighbors of a rejected query" {
+  let body =
+    #|{"results":[{"found":0,"page":1,"hits":[]},{"code":404,"error":"missing"},{"found":1,"page":1,"hits":[{"document":{"id":"9"}}]}]}
+  let outcomes = decode_many(body, 3)
+  assert_true(outcomes[0] is Ok(page) && page.found == 0)
+  assert_true(outcomes[1] is Err(HttpError(404, "missing")))
+  assert_true(outcomes[2] is Ok(page) && page.found == 1)
+  assert_true(
+    validation_error(() => ignore(decode_many(body, 2)))
+    is Some(InvalidResponse(_)),
+  )
+  assert_true(
+    validation_error(() => ignore(search_body([]))) is Some(InvalidArgument(_)),
+  )
+}
+
+///|
+test "federated search fails closed on corrupt pages" {
+  let body =
+    #|{"results":[{"code":404,"error":"missing"},{"found":1,"page":1,"hits":[{}]}]}
+  assert_true(
+    validation_error(() => ignore(decode_many(body, 2)))
+    is Some(InvalidResponse(_)),
+  )
 }

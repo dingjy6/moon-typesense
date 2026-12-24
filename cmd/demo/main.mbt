@@ -107,4 +107,13 @@ async fn exercise(client : @ts.Client, name : String) -> Unit {
   }
   assert_true(missing)
   println("errors: empty matches and missing collections distinguished")
+  let fed = client.multi_search([
+    (name, text),
+    (name + "_missing", text),
+    (name, mixed),
+  ])
+  assert_true(fed[0] is Ok(first) && first.found == 1)
+  assert_true(fed[1] is Err(@ts.HttpError(404, _)))
+  assert_true(fed[2] is Ok(last) && last.found > 0)
+  println("federated: success, 404, success in input order")
 }
