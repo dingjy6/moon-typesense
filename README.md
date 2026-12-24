@@ -63,7 +63,7 @@ async fn main {
     "MoonBit", ["title"], "embedding", [1.0, 0.0, 0.0],
     alpha=0.6, k=10, per_page=5,
   )
-  let page = db.search("books", query)
+  let page = db.search("books", query.without_fields(["embedding"]))
   for hit in page.hits {
     println(hit.document.stringify())
   }

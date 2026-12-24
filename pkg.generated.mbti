@@ -74,6 +74,7 @@ pub struct Search {
 pub fn Search::hybrid(String, Array[String], String, Array[Double], alpha? : Double, k? : Int32, page? : Int32, per_page? : Int32, filter_by? : String) -> Self
 pub fn Search::keyword(String, Array[String], page? : Int32, per_page? : Int32, filter_by? : String) -> Self
 pub fn Search::vector(String, Array[Double], k? : Int32, page? : Int32, per_page? : Int32, filter_by? : String) -> Self
+pub fn Search::without_fields(Self, Array[String]) -> Self
 
 pub struct SearchPage {
   found : Int32

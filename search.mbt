@@ -3,6 +3,7 @@
 /// snapshot array inputs. Parameters are validated before sending the request.
 pub struct Search {
   q : String
+  priv excluded : Array[String]
   priv query_by : Array[String]?
   priv embedding : SearchEmbedding?
   page : Int32?
@@ -31,6 +32,7 @@ pub fn Search::keyword(
 ) -> Search {
   {
     q,
+    excluded: [],
     query_by: Some(query_by.copy()),
     embedding: None,
     page,
@@ -52,6 +54,7 @@ pub fn Search::vector(
 ) -> Search {
   {
     q: "*",
+    excluded: [],
     query_by: None,
     embedding: Some({ field, values: values.copy(), k, alpha: None, }),
     page,
@@ -76,6 +79,7 @@ pub fn Search::hybrid(
 ) -> Search {
   {
     q,
+    excluded: [],
     query_by: Some(query_by.copy()),
     embedding: Some({ field, values: values.copy(), k, alpha, }),
     page,
@@ -125,26 +129,42 @@ fn SearchEmbedding::encode(self : SearchEmbedding) -> String raise ClientError {
 }
 
 ///|
+/// Return a copy with these response fields omitted. Passing [] clears a
+/// previous exclusion. This controls payload size, not authorization.
+pub fn Search::without_fields(self : Search, fields : Array[String]) -> Search {
+  { ..self, excluded: fields.copy(), }
+}
+
+///|
+fn joined_fields(
+  fields : Array[String],
+  param : String,
+) -> String raise ClientError {
+  if fields.is_empty() ||
+    fields.any(field => {
+      field.is_blank() ||
+      field.contains_char(',') ||
+      field.iter().any(c => c.is_control())
+    }) {
+    raise InvalidArgument(param + " must list individual non-blank field names")
+  }
+  fields.join(",")
+}
+
+///|
 fn Search::params(self : Search) -> Map[String, String] raise ClientError {
   if self.q.is_blank() {
     raise InvalidArgument("q cannot be blank, use * for all documents")
   }
   let params : Map[String, String] = { "q": self.q }
   if self.query_by is Some(fields) {
-    if fields.is_empty() ||
-      fields.any(field => {
-        field.is_blank() ||
-        field.contains_char(',') ||
-        field.iter().any(c => c.is_control())
-      }) {
-      raise InvalidArgument(
-        "query_by must list individual non-blank field names",
-      )
-    }
     if self.embedding is Some(vector) && fields.contains(vector.field) {
       raise InvalidArgument("omit the explicit vector field from query_by")
     }
-    params["query_by"] = fields.join(",")
+    params["query_by"] = joined_fields(fields, "query_by")
+  }
+  if !self.excluded.is_empty() {
+    params["exclude_fields"] = joined_fields(self.excluded, "exclude_fields")
   }
   if self.embedding is Some(embedding) {
     params["vector_query"] = embedding.encode()

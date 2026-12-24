@@ -95,3 +95,21 @@ test "rejects invalid vector components, k and hybrid weights" {
     assert_invalid_search(Search::hybrid("a", ["title"], "e", [0.1], alpha~))
   }
 }
+
+///|
+test "exclude raw fields without changing the original or vector query" {
+  let original = Search::vector("embedding", [0.1, 0.2])
+  let names = ["embedding", "body"]
+  let lean = original.without_fields(names)
+  names[0] = "id"
+  assert_true(original.params().get("exclude_fields") is None)
+  assert_eq(lean.params()["exclude_fields"], "embedding,body")
+  assert_eq(lean.params()["vector_query"], original.params()["vector_query"])
+  assert_eq(lean.without_fields([]).params(), original.params())
+  for bad in ["", "a,b", "bad\nname"] {
+    assert_true(
+      validation_error(() => ignore(original.without_fields([bad]).params()))
+      is Some(InvalidArgument(_)),
+    )
+  }
+}

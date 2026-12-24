@@ -81,9 +81,12 @@ async fn exercise(client : @ts.Client, name : String) -> Unit {
   assert_true(keyword.hits[0].document is { "id": "a", .. })
   let vector = client.search(
     name,
-    @ts.Search::vector("embedding", [0.0, 0.0, 1.0], k=2),
+    @ts.Search::vector("embedding", [0.0, 0.0, 1.0], k=2).without_fields([
+      "embedding",
+    ]),
   )
   assert_true(vector.hits[0].document is { "id": "c", .. })
+  assert_false(vector.hits[0].document is { "embedding": _, .. })
   assert_true(vector.hits[0].vector_distance is Some(d) && d < 0.001)
   let mixed = @ts.Search::hybrid(
     "MoonBit",
