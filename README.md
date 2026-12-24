@@ -13,7 +13,10 @@ moon check --deny-warn
 moon build --target native
 moon test
 moon run cmd/contract
+python3 scripts/package_smoke.py
 ```
+
+最后一步使用 Python 3 标准库解压本地发布包，在新建的工作区中编译下面的应用示例，不需要登录 Mooncakes。
 
 若装有 Docker，运行 `bash scripts/integration.sh`。脚本启动一次性数据库，执行完整示例，退出时停止容器。数据放在内存文件系统中，主机只映射 127.0.0.1:18108。
 
