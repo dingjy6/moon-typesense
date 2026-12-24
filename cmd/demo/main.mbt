@@ -116,4 +116,29 @@ async fn exercise(client : @ts.Client, name : String) -> Unit {
   assert_true(fed[1] is Err(@ts.HttpError(404, _)))
   assert_true(fed[2] is Ok(last) && last.found > 0)
   println("federated: success, 404, success in input order")
+  let updates : Array[Json] = [
+    { "id": "a", "published": true },
+    { "id": "b", "published": true },
+    { "id": "absent", "published": true },
+  ]
+  let rejected_indices = []
+  let totals = client.import_stream(
+    name,
+    updates.iter(),
+    action=Update,
+    batch_size=2,
+    on_batch=(offset, chunk) => {
+      for row in chunk.rows {
+        if !row.success {
+          rejected_indices.push(offset + row.index)
+        }
+      }
+    },
+  )
+  assert_eq(totals.batches, 2)
+  assert_eq(totals.succeeded, 2)
+  assert_eq(totals.failed, 1)
+  assert_eq(rejected_indices, [2])
+  assert_eq(client.search(name, text).found, 2)
+  println("stream: 2 batches, failed update at global index 2")
 }

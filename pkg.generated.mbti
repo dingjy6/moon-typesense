@@ -25,6 +25,7 @@ pub async fn Client::get_collection(Self, String) -> @json.Json
 pub async fn Client::get_document(Self, String, String) -> @json.Json
 pub async fn Client::health(Self) -> Bool
 pub async fn Client::import_documents(Self, String, Array[@json.Json], action? : ImportAction) -> ImportReport
+pub async fn Client::import_stream(Self, String, Iter[@json.Json], batch_size~ : Int32, on_batch~ : (Int32, ImportReport) -> Unit, action? : ImportAction) -> ImportTotals
 pub async fn Client::multi_search(Self, Array[(String, Search)]) -> Array[Result[SearchPage, ClientError]]
 pub fn Client::new(String, String, timeout_ms? : Int32) -> Self raise ClientError
 pub async fn Client::search(Self, String, Search) -> SearchPage
@@ -55,6 +56,12 @@ pub struct ImportRow {
   id : String?
   code : Int32?
   error : String?
+}
+
+pub struct ImportTotals {
+  batches : Int32
+  succeeded : Int32
+  failed : Int32
 }
 
 pub struct Search {
