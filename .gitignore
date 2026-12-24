@@ -1,0 +1,10 @@
+_build/
+target/
+.mooncakes/
+.moonagent/
+.env
+.env.*
+.DS_Store
+*.log
+*.key
+*.pem
