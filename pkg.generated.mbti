@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "moon-typesense/typesense"
+package "dingjy6/typesense"
 
 import {
   "moonbitlang/core/json",

@@ -5,3 +5,5 @@ import {
   "moonbitlang/core/async",
   "moonbitlang/core/async/http",
 }
+
+supported_targets = "-all+native"

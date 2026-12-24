@@ -1,4 +1,4 @@
-name = "moon-typesense/typesense"
+name = "dingjy6/typesense"
 
 version = "0.1.0"
 

@@ -1,8 +1,10 @@
 import {
-  "moon-typesense/typesense" @ts,
+  "dingjy6/typesense" @ts,
   "moonbitlang/core/async",
   "moonbitlang/core/async/http",
   "moonbitlang/core/async/socket",
 }
+
+supported_targets = "-all+native"
 
 pkgtype(kind: "executable")

@@ -4,7 +4,13 @@
 
 MoonBit 原生 Typesense 客户端。用同一套 API 批量写入文档、定位失败行、做关键词检索和向量混合检索。支持一次请求查多个集合。仅依赖 MoonBit 标准库。
 
-**状态**　开发版，尚未发布到 Mooncakes。模块名 `moon-typesense/typesense` 是预发布工作区名称。目标平台为 native，验证环境为 MoonBit 1.0.0-rc3（2026-12-22）和 Typesense 30.2。
+**安装**　在已有 MoonBit 应用的根目录执行以下命令，安装 [dingjy6/typesense](https://mooncakes.io/docs/dingjy6/typesense)。
+
+```sh
+moon add dingjy6/typesense@0.1.0
+```
+
+首版支持 native 目标，使用 MoonBit 1.0.0-rc3（2026-12-22）和 Typesense 30.2 验证。请在应用 `moon.mod` 中设置 `preferred_target = "native"`，再按下文配置 `moon.pkg`。
 
 ## 五分钟复现
 
@@ -46,13 +52,15 @@ cleanup: disposable collection removed
 
 ## 在自己的项目中使用
 
-发布前可将本仓库目录和应用目录并列放在同一个 MoonBit workspace。父目录 `moon.work` 写入 `members = ["moon-typesense", "app"]`。应用的 `moon.mod` 中加入 `import { "moon-typesense/typesense@0.1.0" }` 并设置 `preferred_target = "native"`。在使用客户端的 `moon.pkg` 中加入以下导入。
+用 `moon add` 安装后，应用的 `moon.mod` 会包含 `import { "dingjy6/typesense@0.1.0" }`。在使用客户端的包的 `moon.pkg` 中加入以下配置。若已有 import 区块，把两项依赖合并到原区块中。
 
 ```moonbit
 import {
-  "moon-typesense/typesense" @ts,
+  "dingjy6/typesense" @ts,
   "moonbitlang/core/env",
 }
+
+supported_targets = "-all+native"
 ```
 
 假设已有集合 books，文本字段 title，三维向量字段 embedding。向量由调用方提供。以下代码在原生可执行包的入口使用。
@@ -73,6 +81,8 @@ async fn main {
   }
 }
 ```
+
+如需联调本地源码，可将仓库目录和应用目录并列放在同一个 MoonBit workspace。父目录 `moon.work` 写入 `members = ["moon-typesense", "app"]`。从 Mooncakes 安装时无需这一步。
 
 ## 常用入口
 
