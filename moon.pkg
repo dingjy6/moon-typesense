@@ -1,0 +1,7 @@
+import {
+  "moonbitlang/core/json",
+  "moonbitlang/core/net/url",
+  "moonbitlang/core/encoding/percent",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/http",
+}

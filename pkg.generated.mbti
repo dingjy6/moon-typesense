@@ -1,0 +1,79 @@
+// Generated file, DON'T EDIT IT
+package "moon-typesense/typesense"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn decode_import(String, Int32) -> ImportReport raise ClientError
+
+pub fn decode_search(String) -> SearchPage raise ClientError
+
+// Errors
+pub suberror ClientError {
+  InvalidArgument(String)
+  InvalidResponse(String)
+  HttpError(Int32, String)
+}
+
+// Types and methods
+type Client
+pub async fn Client::create_collection(Self, @json.Json) -> @json.Json
+pub async fn Client::delete_collection(Self, String) -> @json.Json
+pub async fn Client::get_collection(Self, String) -> @json.Json
+pub async fn Client::get_document(Self, String, String) -> @json.Json
+pub async fn Client::health(Self) -> Bool
+pub async fn Client::import_documents(Self, String, Array[@json.Json], action? : ImportAction) -> ImportReport
+pub fn Client::new(String, String, timeout_ms? : Int32) -> Self raise ClientError
+pub async fn Client::search(Self, String, Search) -> SearchPage
+pub async fn Client::upsert(Self, String, @json.Json) -> @json.Json
+
+pub struct Hit {
+  document : @json.Json
+  vector_distance : Double?
+  raw : @json.Json
+}
+
+pub(all) enum ImportAction {
+  Create
+  Upsert
+  Update
+  Emplace
+}
+
+pub struct ImportReport {
+  rows : Array[ImportRow]
+  succeeded : Int32
+  failed : Int32
+}
+
+pub struct ImportRow {
+  index : Int32
+  success : Bool
+  id : String?
+  code : Int32?
+  error : String?
+}
+
+pub struct Search {
+  q : String
+  page : Int32?
+  per_page : Int32?
+  filter_by : String?
+  // private fields
+}
+pub fn Search::hybrid(String, Array[String], String, Array[Double], alpha? : Double, k? : Int32, page? : Int32, per_page? : Int32, filter_by? : String) -> Self
+pub fn Search::keyword(String, Array[String], page? : Int32, per_page? : Int32, filter_by? : String) -> Self
+pub fn Search::vector(String, Array[Double], k? : Int32, page? : Int32, per_page? : Int32, filter_by? : String) -> Self
+
+pub struct SearchPage {
+  found : Int32
+  page : Int32
+  hits : Array[Hit]
+  raw : @json.Json
+}
+
+// Type aliases
+
+// Traits
